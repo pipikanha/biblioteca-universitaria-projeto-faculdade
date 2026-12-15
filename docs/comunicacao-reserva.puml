@@ -1,0 +1,27 @@
+@startuml comunicacao-reserva
+title Diagrama de Comunicação - UC03 Reservar livro
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam ArrowFontSize 12
+skinparam nodesep 90
+skinparam ranksep 70
+
+object "Membro" as U <<ator>>
+object ":SimuladorBiblioteca" as S
+object ":Biblioteca" as Bib
+object "livro:Livro" as L
+object ":Reserva" as R
+
+U -right-> S : 1: informa ISBN e matrícula
+S -right-> Bib : 2: reservarLivro(isbn, matricula)
+S -left-> U : 3: exibe confirmação\nda reserva
+Bib -down-> L : 2.3: temExemplarDisponivel()
+Bib -down-> R : 2.5: «create» Reserva(livro, membro, diaAtual)
+
+note bottom of Bib
+  2.1: buscarLivro(isbn) e 2.2: buscarMembro(matricula)
+  2.4: verifica reserva duplicada (percorre a lista de reservas)
+  Fluxos A1, A2 e A3: em 2.1, 2.3 ou 2.4 a Biblioteca
+  lança BibliotecaException e nada é registrado.
+end note
+@enduml

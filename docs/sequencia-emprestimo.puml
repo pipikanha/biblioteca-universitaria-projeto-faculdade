@@ -1,0 +1,41 @@
+@startuml sequencia-emprestimo
+title Diagrama de Sequência - UC02 Realizar empréstimo
+skinparam shadowing false
+actor Bibliotecário as B
+participant ":SimuladorBiblioteca" as S
+participant ":Biblioteca" as Bib
+participant "membro:Membro" as M
+participant "exemplar:Exemplar" as E
+participant ":Emprestimo" as Emp
+
+B -> S : informa matrícula e código do exemplar
+S -> Bib : realizarEmprestimo(matricula, codigo)
+Bib -> Bib : buscarMembro(matricula)
+Bib -> Bib : buscarExemplar(codigo)
+alt membro ou exemplar não encontrado (A3)
+  Bib --> S : BibliotecaException
+  S --> B : "Membro/Exemplar não encontrado"
+else cadastros encontrados
+  Bib -> E : isDisponivel()
+  E --> Bib : disponivel
+  alt exemplar indisponível (A2)
+    Bib --> S : BibliotecaException
+    S --> B : "Exemplar já emprestado, pode reservar"
+  else exemplar disponível
+    Bib -> M : podeEmprestar()
+    M --> Bib : resultado
+    alt limite de 3 atingido (A1)
+      Bib --> S : BibliotecaException
+      S --> B : "Limite de empréstimos atingido"
+    else dentro do limite
+      Bib -> Emp ** : new Emprestimo(exemplar, membro, diaAtual)
+      Emp -> M : getPrazoDias()
+      M --> Emp : 14
+      Bib -> E : emprestar()
+      Bib -> M : registrarEmprestimo()
+      Bib --> S : emprestimo
+      S --> B : confirmação com data limite de devolução
+    end
+  end
+end
+@enduml

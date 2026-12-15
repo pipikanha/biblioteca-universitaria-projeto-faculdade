@@ -1,0 +1,30 @@
+@startuml comunicacao-emprestimo
+title Diagrama de Comunicação - UC02 Realizar empréstimo
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam ArrowFontSize 12
+skinparam nodesep 90
+skinparam ranksep 70
+
+object "Bibliotecário" as B <<ator>>
+object ":SimuladorBiblioteca" as S
+object ":Biblioteca" as Bib
+object "exemplar:Exemplar" as E
+object ":Emprestimo" as Emp
+object "membro:Membro" as M
+
+B -right-> S : 1: informa matrícula e código
+S -right-> Bib : 2: realizarEmprestimo(matricula, codigo)
+S -left-> B : 3: exibe confirmação\ncom a data limite
+Bib -down-> E : 2.2: isDisponivel()\n2.5: emprestar()
+Bib -down-> Emp : 2.4: «create» Emprestimo(exemplar, membro, diaAtual)
+Bib -down-> M : 2.3: podeEmprestar()\n2.6: registrarEmprestimo()
+Emp -right-> M : 2.4.1: getPrazoDias()
+
+note bottom of Bib
+  2.1: buscarMembro(matricula) e buscarExemplar(codigo)
+  (autochamadas da Biblioteca)
+  Fluxos A1, A2 e A3: em 2.1, 2.2 ou 2.3 a Biblioteca
+  lança BibliotecaException e nada é registrado.
+end note
+@enduml

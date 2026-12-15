@@ -1,0 +1,37 @@
+@startuml sequencia-reserva
+title Diagrama de Sequência - UC03 Reservar livro
+skinparam shadowing false
+actor Membro as U
+participant ":SimuladorBiblioteca" as S
+participant ":Biblioteca" as Bib
+participant "livro:Livro" as L
+participant ":Reserva" as R
+
+U -> S : informa ISBN e matrícula
+S -> Bib : reservarLivro(isbn, matricula)
+Bib -> Bib : buscarLivro(isbn)
+Bib -> Bib : buscarMembro(matricula)
+alt livro ou membro não encontrado (A3)
+  Bib --> S : BibliotecaException
+  S --> U : "Livro/Membro não encontrado"
+else encontrados
+  Bib -> L : temExemplarDisponivel()
+  L --> Bib : resultado
+  alt há exemplar disponível (A1)
+    Bib --> S : BibliotecaException
+    S --> U : "Reserva negada, faça o empréstimo direto"
+  else todos os exemplares emprestados
+    loop para cada reserva existente
+      Bib -> Bib : compara livro e membro
+    end
+    alt reserva duplicada (A2)
+      Bib --> S : BibliotecaException
+      S --> U : "Já existe reserva para este livro"
+    else sem duplicidade
+      Bib -> R ** : new Reserva(livro, membro, diaAtual)
+      Bib --> S : reserva
+      S --> U : confirmação da reserva
+    end
+  end
+end
+@enduml

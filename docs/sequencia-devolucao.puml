@@ -1,0 +1,41 @@
+@startuml sequencia-devolucao
+title Diagrama de Sequência - UC04 Processar devolução (com UC05 Aplicar multa)
+skinparam shadowing false
+actor Bibliotecário as B
+participant ":SimuladorBiblioteca" as S
+participant ":Biblioteca" as Bib
+participant "exemplar:Exemplar" as E
+participant "emprestimo:Emprestimo" as Emp
+participant "membro:Membro" as M
+
+B -> S : informa código do exemplar
+S -> Bib : processarDevolucao(codigo)
+Bib -> Bib : buscarExemplar(codigo)
+Bib -> Bib : buscarEmprestimoAtivo(exemplar)
+alt exemplar ou empréstimo ativo não encontrado (A2)
+  Bib --> S : BibliotecaException
+  S --> B : "Não há empréstimo ativo"
+else empréstimo ativo encontrado
+  Bib -> Emp : encerrar(diaAtual)
+  note right of Emp : calcula diasAtraso e valorMulta\n(MULTA_POR_DIA x diasAtraso)
+  Bib -> E : devolver()
+  Bib -> M : registrarDevolucao()
+  Bib --> S : emprestimo
+  alt diasAtraso > 0 (A1, UC05)
+    S --> B : mostra dias de atraso e valor da multa
+    B -> S : confirma aplicação da multa
+    S -> Bib : aplicarMulta(emprestimo)
+    Bib -> M : adicionarMulta(valorMulta)
+    Bib -> Emp : marcarMultaAplicada()
+    Bib --> S : ok
+    S --> B : multa aplicada
+  else dentro do prazo
+    S --> B : devolução sem multa
+  end
+  S -> Bib : temReservaPendente(livro)
+  Bib --> S : resultado
+  opt há reserva pendente (A3)
+    S --> B : aviso de reserva pendente
+  end
+end
+@enduml

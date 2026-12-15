@@ -1,0 +1,118 @@
+@startuml diagrama-classes
+title Diagrama de Classes - Biblioteca Universitária (TP2)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+class SimuladorBiblioteca {
+  {static} ~biblioteca : Biblioteca
+  {static} +main(args : String[]) : void
+  {static} ~menuMembro(entrada : Scanner) : void
+  {static} ~menuBibliotecario(entrada : Scanner) : void
+  {static} ~lerInteiro(entrada : Scanner) : int
+  {static} ~lerTexto(entrada : Scanner, pergunta : String) : String
+}
+
+class Biblioteca {
+  {static} +PRAZO_PADRAO_DIAS : int = 14
+  {static} +LIMITE_EMPRESTIMOS : int = 3
+  {static} +MULTA_POR_DIA : double = 0.50
+  -livros : ArrayList<Livro>
+  -membros : ArrayList<Membro>
+  -emprestimos : ArrayList<Emprestimo>
+  -reservas : ArrayList<Reserva>
+  -diaAtual : int
+  +cadastrarLivro(titulo, autor, isbn) : Livro
+  +cadastrarExemplar(isbn, codigo, estado) : Exemplar
+  +cadastrarMembro(tipo, nome, matricula) : Membro
+  +consultarAcervo(termo : String) : ArrayList<Livro>
+  +realizarEmprestimo(matricula, codigo) : Emprestimo
+  +reservarLivro(isbn, matricula) : Reserva
+  +processarDevolucao(codigo : String) : Emprestimo
+  +aplicarMulta(emprestimo : Emprestimo) : void
+  +temReservaPendente(livro : Livro) : boolean
+  +avancarDias(dias : int) : void
+}
+
+class Livro {
+  -titulo : String
+  -autor : String
+  -isbn : String
+  -exemplares : ArrayList<Exemplar>
+  +adicionarExemplar(exemplar : Exemplar) : void
+  +contarExemplares() : int
+  +contarDisponiveis() : int
+  +temExemplarDisponivel() : boolean
+}
+
+class Exemplar {
+  -codigoPatrimonio : String
+  -estadoConservacao : String
+  -disponivel : boolean
+  +isDisponivel() : boolean
+  +emprestar() : void
+  +devolver() : void
+}
+
+abstract class Membro {
+  -nome : String
+  -matricula : String
+  -emprestimosAtivos : int
+  -multaPendente : double
+  {abstract} +getTipo() : String
+  +getLimiteEmprestimos() : int
+  +getPrazoDias() : int
+  +podeEmprestar() : boolean
+  +registrarEmprestimo() : void
+  +registrarDevolucao() : void
+  +adicionarMulta(valor : double) : void
+}
+
+class Aluno {
+  +getTipo() : String
+}
+class Professor {
+  +getTipo() : String
+}
+class Funcionario {
+  +getTipo() : String
+}
+
+class Emprestimo {
+  -diaRetirada : int
+  -prazoDevolucao : int
+  -diaDevolucao : int
+  -ativo : boolean
+  -diasAtraso : int
+  -valorMulta : double
+  -multaAplicada : boolean
+  +encerrar(diaDevolucao : int) : void
+  +marcarMultaAplicada() : void
+}
+
+class Reserva {
+  -diaReserva : int
+}
+
+class BibliotecaException {
+  +BibliotecaException(mensagem : String)
+}
+class Exception <<Java>>
+
+SimuladorBiblioteca --> Biblioteca : usa
+Biblioteca "1" o-- "*" Livro : acervo
+Biblioteca "1" o-- "*" Membro : cadastrados
+Biblioteca "1" *-- "*" Emprestimo : registra
+Biblioteca "1" *-- "*" Reserva : registra
+Livro "1" *-- "0..*" Exemplar : exemplares
+Exemplar "*" --> "1" Livro
+Emprestimo "*" --> "1" Exemplar
+Emprestimo "*" --> "1" Membro
+Reserva "*" --> "1" Livro
+Reserva "*" --> "1" Membro
+Membro <|-- Aluno
+Membro <|-- Professor
+Membro <|-- Funcionario
+Exception <|-- BibliotecaException
+Biblioteca ..> BibliotecaException : <<throws>>
+@enduml

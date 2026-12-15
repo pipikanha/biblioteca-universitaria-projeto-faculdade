@@ -1,0 +1,28 @@
+@startuml comunicacao-devolucao
+title Diagrama de Comunicação - UC04 Processar devolução (com UC05 Aplicar multa)
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam ArrowFontSize 12
+skinparam nodesep 90
+skinparam ranksep 70
+
+object "Bibliotecário" as B <<ator>>
+object ":SimuladorBiblioteca" as S
+object ":Biblioteca" as Bib
+object "emprestimo:Emprestimo" as Emp
+object "exemplar:Exemplar" as E
+object "membro:Membro" as M
+
+B -right-> S : 1: informa o código do exemplar\n4: confirma a multa
+S -left-> B : 3: mostra dias de atraso e multa\n7: exibe resultado (aviso de reserva)
+S -right-> Bib : 2: processarDevolucao(codigo)\n5: aplicarMulta(emprestimo)\n6: temReservaPendente(livro)
+Bib -down-> Emp : 2.3: encerrar(diaAtual)\n5.2: marcarMultaAplicada()
+Bib -down-> E : 2.4: devolver()
+Bib -down-> M : 2.5: registrarDevolucao()\n5.1: adicionarMulta(valorMulta)
+
+note bottom of Bib
+  2.1: buscarExemplar(codigo) e 2.2: buscarEmprestimoAtivo(exemplar)
+  Fluxo A2: sem empréstimo ativo, lança BibliotecaException.
+  Os passos 3 a 5 só ocorrem se diasAtraso > 0 (UC05, A1).
+end note
+@enduml
